@@ -1,19 +1,14 @@
 import {cast} from './data.js';
+import {releases} from './releases.js';
+import {takes} from './volume2.js';
+import {icon} from './icons.js';
+import {makeRotation} from './rotation.js';
 
-// The initial fortnight is arranged in pairs. Later rounds shift one of
-// the two queues so the same characters can meet different partners.
-const firstRound=[16,15, 1,9, 17,7, 6,3, 13,14, 18,19, 26,25,
-                  0,2, 5,12, 21,22, 4,10, 24,23, 20,11, 27,8];
-const roster=[...firstRound,...cast.filter(c=>!firstRound.includes(c.id)&&c.sect!=='特別').map(c=>c.id)];
-const left=roster.filter((_,i)=>i%2===0);
-const right=roster.filter((_,i)=>i%2===1);
-const at=(array,n)=>array[((n%array.length)+array.length)%array.length];
-export function guestsFor(date){
-  // Local calendar dates, not elapsed hours: DST and midnight stay aligned.
-  const day=(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,11,21))/86400000;
-  const shift=left.length===right.length?Math.floor(day/left.length):0;
-  return [at(left,day),at(right,day+shift)];
-}
+// Episode 16 was already in the catalog when the daily feature launched.
+const opening={homeDate:'2026-12-21',ep:16,cards:[],
+  clips:Object.values(takes).filter(([ep])=>ep===16).map(t=>({cast:t[6]}))};
+const schedule=makeRotation([opening,...releases]);
+export const guestsFor=date=>schedule(date).ids;
 
 export function guestPreview(date,film){
   return `<div class="guest-preview" aria-label="當日登場">
@@ -24,14 +19,15 @@ export function guestPreview(date,film){
 }
 
 export function guests(date,film){
-  const ids=guestsFor(date);
+  const {ids,episode}=schedule(date);
+  const link=episode?`<a class="guest-episode" href="#episodes/${episode}" aria-label="回顧第 ${episode} 集">${icon('play')}第 ${episode} 集</a>`:'';
   const flying=!film&&ids[0]===0&&ids[1]===2;
   const defs=film?`<svg width="0" height="0" class="masks" aria-hidden="true"><defs>${ids.map(id=>{
     if(!paths[id])return '';
     const [w,h]=id===0?[702,700]:id===1?[700,598]:[158,158];
     return `<clipPath id="actor-${id}" clipPathUnits="objectBoundingBox"><path transform="scale(${1/w} ${1/h})" d="${paths[id]}"/></clipPath>`;
   }).join('')}</defs></svg>`:'';
-  return defs+ids.map((id,i)=>{
+  return link+defs+ids.map((id,i)=>{
     const c=cast[id],side=i?'right':'left';
     const src=film?(id<2?'stills/hero':'stills/actor')+id:flying?(i?'art/sister':'art/liu'):'art/c'+id;
     const mirror=film?(facesLeft.has(id)!==Boolean(i)):(!flying&&i===1);

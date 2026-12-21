@@ -1,5 +1,5 @@
 /* Screen edition. All of the photography is from the source episodes. */
-@font-face{font-family:Song;src:url(fonts/song.woff2?v=08528b2b8e98) format("woff2");font-display:swap;font-weight:500}
+@font-face{font-family:Song;src:url(fonts/song.woff2?v=e586065e4627) format("woff2");font-display:swap;font-weight:500}
 :root.film{
   --paper:#101e2b;--pale:#283c4d;--ink:#fff6df;--text:#ecebe2;--blue:#ffdb98;--deep:#ffdd9d;--muted:#cbd5dd;
   --line:#394e60;--panel:#1b2e3e;--shadow:0 6px 18px #020a0f45;--song:Song,"Songti TC","PMingLiU",serif;
@@ -28,6 +28,7 @@
 }
 .film .hero::after{z-index:1;height:19%;background:linear-gradient(0deg,#1b3244,transparent)}
 .masks{display:block;position:absolute}
+.film .guest-episode{border:1px solid #f2cb88b3;border-radius:.42em;color:#ffdfa0;background:#0c2033d9;box-shadow:0 3px 10px #06162555}
 .film .enter .figure{animation:none}
 .film .figure{bottom:-1px;top:auto;translate:0 0;left:0;width:50%;max-width:270px;transform:none;aspect-ratio:1}
 .film .figure.right{left:auto;right:0}

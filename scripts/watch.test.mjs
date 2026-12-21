@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {cuts} from '../dist/stills.js';
-import {channel,playlist,number,compare} from './watch.mjs';
+import {channel,playlist,number,compare,taipeiDay} from './watch.mjs';
 import {validate} from './validate.mjs';
 import {cast} from '../dist/data.js';
 const known=cuts.ids.slice(0,16);
@@ -9,6 +9,10 @@ const trial=cuts.ids.length+1,clipKey='ep'+trial+'_validation_only';
 const row=(ep,id='T'+String(ep).padStart(10,'0'))=>({id,title:'《我竟然重生在國民派！？》第'+ep+'集',channel_id:channel,duration:153});
 const initial=known.map((id,i)=>row(i+1,id));
 const check=(...arr)=>compare({id:playlist,entries:[...initial,...arr].reverse()},known);
+test('the release date rolls over at Taipei midnight regardless of build machine timezone',()=>{
+  assert.equal(taipeiDay(new Date('2026-12-31T15:59:59Z')),'2026-12-31');
+  assert.equal(taipeiDay(new Date('2026-12-31T16:00:00Z')),'2027-01-01');
+});
 test('Chinese and Arabic episode numbers',()=>{
   for(const [title,id] of [['第十集',10],['第 十七 集',17],['第二十六集',26],['第１００集',100],['第一百零九集',109],['EP.17',17]])assert.equal(number(title),id);
 });

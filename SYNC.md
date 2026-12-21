@@ -26,6 +26,8 @@
 
 執行 `node scripts/prepare.mjs D`。只在 D/stage 建立兩版、影片、劇照、字型和素材索引。接著到 D/stage 執行 `npm test` 及 `node scripts/smoke.mjs`。如需存放手機截圖，指定 SHOTS 為先建立的暫存目錄。檢視寫實及 Q 版卡圖、測驗畫面和長輩版。檢查失敗時修正資料再重新產生。限制只更新本次需要的內容，保留舊卡號及得分。若同時有其他使用者改動，不覆寫對方的工作。
 
+首頁優先登場的起算日由建立候選版本時的台北日期自動寫入 `homeDate`，不必在 episode.json 填日期。先排新人物，再從本集的 featured 和 clips 中挑選其他出場人物。核對本集人物與特別卡的分類，確認 Q 版、寫實版的首頁與月曆相符，集數連結指向對應的回顧頁。若尚未發布的候選版本跨過台北午夜，重新執行第 3 步及部署預覽，保留原有集數的日期。
+
 ## 4　同步上線與收尾
 
 使用 Vercel 連接器。專案與團隊識別碼由本機的 `.vercel/project.json` 讀取，此檔不納入版本控制。部署程式是專案的 `scripts/vercel-task.js`，設計為在有 tools 的 Codex 工具執行環境使用。先閱讀並核對本機版本，只使用受信任的專案程式。將 vercelTask 函式放入 functions.exec 使用，傳入 tools 以及以下參數。

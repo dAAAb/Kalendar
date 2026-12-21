@@ -4,7 +4,8 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
-import {cast,tests,scenes} from '../dist/data.js';
+import {cast,tests,scenes,dateKey} from '../dist/data.js';
+import {guestsFor} from '../dist/guests.js';
 import {entries} from '../dist/archive.js';
 import {scenesById} from '../dist/clips.js';
 import {releases} from '../dist/releases.js';
@@ -17,22 +18,34 @@ async function checkDayChange(html){
   tab.on('pageerror',e=>errors.push(e.message));
   const ids=selector=>tab.locator(selector).evaluateAll(els=>els.map(el=>+el.dataset.n));
   try{
-    await tab.clock.install({time:new Date('2026-12-21T23:59:00+08:00')});
-    await tab.clock.pauseAt(new Date('2026-12-21T23:59:59+08:00'));
+    const date=releases.at(-1)?.homeDate??'2026-12-21';
+    const today=new Date(date+'T12:00:00'),tomorrow=new Date(today);
+    tomorrow.setDate(today.getDate()+1);
+    const current=guestsFor(today),next=guestsFor(tomorrow);
+    await tab.clock.install({time:new Date(date+'T23:59:00+08:00')});
+    await tab.clock.pauseAt(new Date(date+'T23:59:59+08:00'));
     await tab.goto(root+html);
     await tab.locator('.figure img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
-    assert.deepEqual(await ids('.figure'),[16,15]);
+    assert.deepEqual(await ids('.figure'),current);
+    const shortcut=tab.locator('.guest-episode');
+    if(!releases.length||releases.at(-1).cards.some(c=>c.sect!=='特別')){
+      assert.equal(await shortcut.getAttribute('href'),'#episodes/'+latest);
+      await shortcut.click();
+      assert.equal(await tab.locator('#choose-episode').inputValue(),String(latest));
+      await tab.locator('nav [href="#today"]').click();
+    }
     await tab.locator('.date').click();
-    assert.deepEqual(await ids('.guest-preview button'),[16,15]);
-    await tab.locator('[data-act="choose-day"][data-n="22"]').click();
-    assert.deepEqual(await ids('.guest-preview button'),[1,9]);
+    assert.deepEqual(await ids('.guest-preview button'),current);
+    if(tomorrow.getDate()===1)await tab.locator('[data-act="month"][data-n="1"]').click();
+    await tab.locator('[data-act="choose-day"][data-n="'+tomorrow.getDate()+'"]').click();
+    assert.deepEqual(await ids('.guest-preview button'),next);
     await tab.locator('dialog .close').click();
-    assert.deepEqual(await ids('.figure'),[16,15]);
+    assert.deepEqual(await ids('.figure'),current);
     await tab.clock.fastForward(1001);
-    assert.equal(await tab.locator('.hero time').getAttribute('datetime'),'2026-12-22');
-    assert.deepEqual(await ids('.figure'),[1,9]);
+    assert.equal(await tab.locator('.hero time').getAttribute('datetime'),dateKey(tomorrow));
+    assert.deepEqual(await ids('.figure'),next);
     await tab.locator('.figure.left').click();
-    assert.equal(await tab.locator('.profile h2').first().innerText(),cast[1].name);
+    assert.equal(await tab.locator('.profile h2').first().innerText(),cast[next[0]].name);
   }finally{
     await tab.close();
   }
@@ -67,7 +80,8 @@ try{
     const [info]=await once(server.stdout,'data');
     root='http://127.0.0.1:'+String(info).match(/port (\d+)/)[1]+'/';
   }
-  browser=await chromium.launch({channel:'chrome',headless:true});
+  // Keep the playback clock running on unattended Macs without an active audio device.
+  browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-audio-output']});
   await Promise.all(['','film.html'].map(async html=>{
     const tab=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
     const click=s=>tab.locator(s).first().click();

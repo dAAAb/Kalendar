@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 export const playlist='PLfeuEOwCMLvY',channel='UCq4IqMdAKWGn1E4VXAl7--A';
 export const sourceUrl='https://www.youtube.com/playlist?list='+playlist;
 export const folder=(ep,id)=>'materials/sync/EP'+ep+'_'+id;
+// Use the day Kalendar publishes an episode, even for a delayed playlist sync.
+export const taipeiDay=(now=new Date())=>now.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
 export const read=path=>JSON.parse(readFileSync(path,'utf8'));
 export function save(path,data){
   writeFileSync(path+'.tmp',JSON.stringify(data,null,2)+'\n');

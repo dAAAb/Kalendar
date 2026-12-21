@@ -55,6 +55,10 @@ async function vercelTask(tools, { cwd, expected, preview, candidate='dist', ver
     }));
   }
   if((await get(live)).id!==expected)throw Error('Live deployment changed');
+  if(candidate!=='dist'){
+    const fresh=await cli(`node --input-type=module -e "import {read,taipeiDay} from './scripts/watch.mjs';console.log(read('${candidate}/../release.json').homeDate===taipeiDay())"`);
+    if(fresh!=='true')throw Error('A new day has started in Taipei. Rebuild and retest the episode before publishing.');
+  }
   const created=await api('create_deployment',{forceNew:'1',requestBody:{project,name,files,projectSettings:{framework:null},...(preview?{target:'production'}:{})}});
   const d=created.deployment||created;
   if(!d.id)throw Error('Deployment creation failed');

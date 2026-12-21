@@ -78,7 +78,11 @@ assert.equal(cuts.actor.length,cast.length);
 assert.equal(new Set(cuts.ids).size,scenes.length);
 assert.equal(cast[19].sect,'民眾門');
 assert.ok(['letter','errand','guide'].every(key=>referenced.has(key)));
+let lastDate='2026-12-21';
 for(const r of releases){
+  assert.ok(/^\d{4}-\d\d-\d\d$/.test(r.homeDate)&&r.homeDate>=lastDate,'Invalid calendar release date');
+  assert.equal(new Date(r.homeDate).toISOString().slice(0,10),r.homeDate);
+  lastDate=r.homeDate;
   assert.equal(cuts.ids[r.ep-1],r.videoId);
   assert.ok(r.cards.length&&r.cards.every(c=>cast[c.id].name===c.name&&order.includes(c.id)));
   assert.ok(tests.some(t=>t.episode===r.ep&&cast[t.badgeCard]&&t.questions.length===r.exam.questions.length));
