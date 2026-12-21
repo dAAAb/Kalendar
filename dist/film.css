@@ -1,5 +1,5 @@
 /* Screen edition. All of the photography is from the source episodes. */
-@font-face{font-family:Song;src:url(fonts/song.woff2?v=3401f2aa7b25) format("woff2");font-display:swap;font-weight:500}
+@font-face{font-family:Song;src:url(fonts/song.woff2?v=08528b2b8e98) format("woff2");font-display:swap;font-weight:500}
 :root.film{
   --paper:#101e2b;--pale:#283c4d;--ink:#fff6df;--text:#ecebe2;--blue:#ffdb98;--deep:#ffdd9d;--muted:#cbd5dd;
   --line:#394e60;--panel:#1b2e3e;--shadow:0 6px 18px #020a0f45;--song:Song,"Songti TC","PMingLiU",serif;
@@ -29,11 +29,23 @@
 .film .hero::after{z-index:1;height:19%;background:linear-gradient(0deg,#1b3244,transparent)}
 .masks{display:block;position:absolute}
 .film .enter .figure{animation:none}
-.film .figure{bottom:-1px;top:auto;translate:0 0;animation:none;left:-3.7%;width:55%;max-width:276px;filter:drop-shadow(-4px 0 6px #06111e44);transform:none}
-.film .figure.right{left:auto;right:-7%;width:61.5%;max-width:302px}
-.film .figure img{animation:none;aspect-ratio:auto;filter:contrast(1.025) saturate(.89)}
-.film .figure.left img{clip-path:url(#liu-mask)}
-.film .figure.right img{clip-path:url(#han-mask);transform:scaleX(-1)}
+.film .figure{bottom:-1px;top:auto;translate:0 0;left:0;width:50%;max-width:270px;transform:none;aspect-ratio:1}
+.film .figure.right{left:auto;right:0}
+.film .guest-portrait{filter:drop-shadow(-4px 0 6px #06111e55);mask-image:linear-gradient(0deg,transparent 0%,#000 25%,#000 94%,#0008 98%,transparent 100%)}
+.film .guest-portrait img{top:0;bottom:auto;filter:contrast(1.025) saturate(.91)}
+.film .figure.cutout .guest-portrait{mask-image:linear-gradient(0deg,transparent,#000 26%,#000 95%,transparent),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.film .figure.cutout img{mask-image:linear-gradient(0deg,transparent,#000 9%,#000 98%,transparent),linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.film .figure.soft img{mask-image:radial-gradient(ellipse 50% 54% at 50% 52%,black 59%,transparent 100%)}
+.film .guest-name{position:absolute;bottom:6.5%;left:43%;transform:translateX(-50%);min-width:0;white-space:nowrap;color:#fff0c8;background:linear-gradient(90deg,transparent,#0b202ffe 15% 85%,transparent);box-shadow:none;border:0;border-radius:0;padding:.32em 1.35em;font:500 clamp(1rem,1.75vw,1.38rem)/1.2 var(--song);-webkit-text-stroke:.025em;letter-spacing:.085em;text-shadow:0 1px 2px #000}
+.film .figure.right .guest-name{left:57%}
+.film .guest-name::before,.film .guest-name::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,#e1b876 25%,#ffeccd 50%,#e1b876 75%,transparent)}
+.film .guest-name::after{inset:auto 0 0}
+.film .hero::after{z-index:0}
+@media(max-width:539px){
+  .film .figure .guest-name{left:calc(50% - 1.16rem - 1.25px);max-width:calc(100% - 2.32rem - 10px);padding-inline:.7em;letter-spacing:.05em}
+  .film .figure.right .guest-name{left:calc(50% + 1.16rem + 1.25px)}
+  .film.large .guest-name{font-size:.9rem;letter-spacing:.025em;padding-inline:.35em}
+}
 .film .date-area{top:5%;font-family:var(--song);font-size:clamp(3.6rem,16.3vw,5.4rem);filter:drop-shadow(0 3px 5px #091729a8)}
 .film .year{color:#fff5de;letter-spacing:.1em;font-weight:500;-webkit-text-stroke:.03em currentColor}
 .film .year::before,.film .year::after{background:linear-gradient(90deg,transparent,#ffdd94);height:1px}
@@ -104,7 +116,8 @@
   .film .hero{height:clamp(275px,34vw,434px)}
   .film .date-area{top:45%;font-size:min(9.15vw,7rem)}
   .film .figure{width:33%;max-width:426px;left:1.4%}
-  .film .figure.right{width:36%;max-width:450px;right:0}
+  .film .figure.right{right:1.4%}
+  .film .hero .figure .guest-name{left:50%;bottom:8%}
   .film .hero-controls{bottom:5%}
   .film .action{min-height:6.42rem}
   .film .gift{height:105%;top:-5%}
@@ -115,7 +128,7 @@
   .film .action{min-height:7.78rem}
   .film .gift{height:112%;top:-9%}
   .film .figure{width:30.5%;left:3.7%}
-  .film .figure.right{width:35%;right:.45%}
+  .film .figure.right{right:3.7%}
   .film .hero-controls{bottom:9%}
 }
 @media(max-width:939px){

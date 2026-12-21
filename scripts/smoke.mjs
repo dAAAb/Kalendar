@@ -12,6 +12,31 @@ import {releases} from '../dist/releases.js';
 let root='https://guomin-calendar.vercel.app/',server,browser;
 const latest=scenes.length;
 const errors=[];
+async function checkDayChange(html){
+  const tab=await browser.newPage({viewport:{width:320,height:720},isMobile:true,hasTouch:true,timezoneId:'Asia/Taipei',reducedMotion:'reduce'});
+  tab.on('pageerror',e=>errors.push(e.message));
+  const ids=selector=>tab.locator(selector).evaluateAll(els=>els.map(el=>+el.dataset.n));
+  try{
+    await tab.clock.install({time:new Date('2026-12-21T23:59:00+08:00')});
+    await tab.clock.pauseAt(new Date('2026-12-21T23:59:59+08:00'));
+    await tab.goto(root+html);
+    await tab.locator('.figure img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));
+    assert.deepEqual(await ids('.figure'),[16,15]);
+    await tab.locator('.date').click();
+    assert.deepEqual(await ids('.guest-preview button'),[16,15]);
+    await tab.locator('[data-act="choose-day"][data-n="22"]').click();
+    assert.deepEqual(await ids('.guest-preview button'),[1,9]);
+    await tab.locator('dialog .close').click();
+    assert.deepEqual(await ids('.figure'),[16,15]);
+    await tab.clock.fastForward(1001);
+    assert.equal(await tab.locator('.hero time').getAttribute('datetime'),'2026-12-22');
+    assert.deepEqual(await ids('.figure'),[1,9]);
+    await tab.locator('.figure.left').click();
+    assert.equal(await tab.locator('.profile h2').first().innerText(),cast[1].name);
+  }finally{
+    await tab.close();
+  }
+}
 async function checkTypography(tab,film){
   const choices=await tab.evaluate(async()=>{
     const select=document.getElementById('choose-episode');
@@ -109,9 +134,11 @@ try{
     assert.equal(await tab.locator('.flipped').count(),3);
     const saved=await tab.evaluate(()=>JSON.parse(localStorage.getItem('guomin-calendar:1')));
     assert(saved.cards[0]>=2&&saved.cards[19]>=1&&saved.badges[0]==='2026-01-01'&&saved.badges[tests.length-1]);
-    await fits();console.log(html||'Q',latest,'OK');
+    await fits();
+    await checkDayChange(html);
+    console.log(html||'Q',latest,'OK');
   }));
-  assert.deepEqual(errors,[]);console.log(root,'Mobile UI, playback, collection and badges OK');
+  assert.deepEqual(errors,[]);console.log(root,'Mobile UI, local midnight, playback, collection and badges OK');
 }finally{
   if(errors.length)console.error(errors.slice(0,4));
   if(browser)await browser.close();

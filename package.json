@@ -6,7 +6,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/check.mjs && node scripts/check-fonts.mjs && node --test scripts/watch.test.mjs",
+    "test": "node scripts/check.mjs && node scripts/check-fonts.mjs && node --test scripts/*.test.mjs",
     "watch": "node scripts/watch.mjs",
     "smoke": "node scripts/smoke.mjs",
     "serve": "python3 -m http.server 8864 --bind 127.0.0.1 --directory dist"

@@ -1,4 +1,5 @@
 import {cast, order, tests, scenes, draw, dateKey, sceneFor, shuffled, questionCount, passScore, questionIndex} from './data.js';
+import {guests,guestPreview} from './guests.js';
 import {entries} from './archive.js';
 import {temporaryNames} from './volume2.js';
 import {episodePage,related,latest} from './episodes.js';
@@ -142,18 +143,16 @@ function watch(group,index,title) {
 function soundIcon() {
   return icon(data.sound?'sound':'mute');
 }
-function calendarHero() {
-  const now=new Date();
+function calendarHero(now) {
   const m=now.getMonth()+1,d=now.getDate(),y=now.getFullYear(),w='星期'+days[now.getDay()];
   const sparkles=[[9,25,24],[17,67,18],[32,18,26],[33,65,18],[38,74,20],[40,15,13],[59,22,14],[63,73,28],[67,30,20],[81,19,25],[86,72,18],[92,45,17]];
   const number = n=>[...String(n)].map(v=>`<b>${v}</b>`).join('');
   return `<section class="hero" aria-label="今日動畫月曆">
-    ${film?outlines():''}<div class="scenery"></div>
+    <div class="scenery"></div>
     <div class="theater">
       <div class="sparks" aria-hidden="true">${sparkles.map(([x,y,s],i)=>`<i style="left:${x}%;top:${y}%;--s:${s}px;--t:-${(i*.71).toFixed(2)}s">${shine()}</i>`).join('')}</div>
       <div class="trails" aria-hidden="true"><i></i><i></i></div>
-      <button class="figure left" data-act="bio" data-n="0" aria-label="認識老六"><img src="${film?'stills/hero0':'art/liu'}.webp" fetchpriority="high" alt=""></button>
-      <button class="figure right" data-act="bio" data-n="${film?1:2}" aria-label="認識${film?'韓長老':'大師姐'}"><img src="${film?'stills/hero1':'art/sister'}.webp" fetchpriority="high" alt=""></button>
+      ${guests(now,film)}
       <h1 class="date-area">
         <button class="date" data-act="calendar" aria-label="今天是 ${y} 年 ${m} 月 ${d} 日，${w}。打開月曆">
           <span class="year">${y} 年${icon('down')}</span>
@@ -183,8 +182,9 @@ function feature(date) {
 }
 
 function home() {
+  const now=new Date();
   const first=data.lastPack!==dayKey && collected()<cast.length;
-  return calendarHero()+`<div class="wrapper home">
+  return calendarHero(now)+`<div class="wrapper home">
     <div class="actions">
       <a href="#pack" class="action action-blue">
         <span class="rays"></span>
@@ -210,7 +210,7 @@ function home() {
       <div class="section-head"><h2>${icon('sun')}今日江湖</h2>
         <button data-act="calendar" class="link">${icon('today')}月曆</button>
       </div>
-      ${feature(new Date())}
+      ${feature(now)}
     </section>
   </div>`;
 }
@@ -239,6 +239,7 @@ function showCalendar(d=new Date()) {
     </div>
     <div class="calendar-caption"><b>${m+1} 月 ${d.getDate()} 日　星期${days[d.getDay()]}</b>
        <button class="link" data-act="calendar">回到今天</button></div>
+    ${guestPreview(d,film)}
     ${feature(d)}`);
 }
 
@@ -618,27 +619,24 @@ function updateDay() {
   if(page==='today'||(page==='pack'&&!hand)) render(false);
   if(dialog.open && dialog.matches('.calendar-modal')) showCalendar();
 }
+// Schedule the next local midnight, rechecking the clock after sleep or travel.
+let dayTimer;
+function syncDay() {
+  clearTimeout(dayTimer);
+  if(document.hidden) return;
+  const now=new Date();
+  const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
+  dayTimer=setTimeout(syncDay,Math.min(60000,tomorrow-now));
+  updateDay();
+}
 window.addEventListener('hashchange',route);
-window.addEventListener('pageshow',updateDay);
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) updateDay(); });
+window.addEventListener('pageshow',syncDay);
+document.addEventListener('visibilitychange',syncDay);
 window.addEventListener('storage',e=>{
   if(e.key!==storeKey) return;
   data=read();
   applyMode();
   if (!test && !hand && !dialog.open) render(false);
 });
-setInterval(updateDay,15000);
 route();
-
-// Paths trace the silhouettes in the two native video crops. The unmodified
-// frames remain separate from the animated date, light and cloud layers.
-function outlines() {
-  return `<svg width="0" height="0" aria-hidden="true" class="masks"><defs>
-    <clipPath id="liu-mask" clipPathUnits="objectBoundingBox">
-      <path transform="scale(${1/702} ${1/700})" d="M12 700L31 601Q35 563 54 542L57 512 82 491Q84 477 128 470L212 439Q224 432 229 405L245 391L248 379 223 331 219 314Q206 322 198 315Q178 307 169 279Q148 228 186 239L180 190 185 165 170 167 192 148 186 147 199 136 191 134 207 111Q222 74 265 69L250 62Q307 43 340 63L351 73 350 64 356 77Q382 69 399 90L383 91Q407 105 414 150L405 140Q421 171 415 204L425 206 423 215Q436 216 423 253L428 278 419 299C420 335 395 346 390 360Q411 366 421 385L466 428Q505 437 579 466Q597 469 598 482L621 497 626 523 688 700Z"/>
-    </clipPath>
-    <clipPath id="han-mask" clipPathUnits="objectBoundingBox">
-      <path transform="scale(${1/700} ${1/598})" d="M57 598L93 483 84 456Q90 437 155 403L243 362 272 324Q274 315 286 307L275 261Q251 255 243 217Q237 182 255 186Q249 135 276 107C317 54 362 58 393 81C428 104 444 121 441 184Q453 175 451 227Q447 250 438 281L424 311 465 362Q555 398 611 439Q625 443 608 481Q633 535 638 598Z"/>
-    </clipPath>
-  </defs></svg>`;
-}
+syncDay();

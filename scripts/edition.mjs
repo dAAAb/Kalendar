@@ -10,7 +10,6 @@ const film=template
   .replace('  <link rel="stylesheet" href="style.css">','  <link rel="preload" as="font" type="font/woff2" href="fonts/song.woff2" crossorigin>\n  <link rel="stylesheet" href="style.css">')
   .replaceAll('art/mark.svg','stills/seal.svg')
   .replace('國民派 Calendar</title>','國民派 Calendar｜寫實版</title>')
-  .replace('和老六、大師姐','和老六、韓長老')
   .replace('content="#ffffff"','content="#111f2c"');
 writeFileSync('dist/index.html',stamp(template));
 writeFileSync('dist/film.html',stamp(film));
