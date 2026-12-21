@@ -1,0 +1,85 @@
+/* A touch surface and three visual planes, all measured in CSS pixels. */
+.pack-page{padding:clamp(1.2rem,3.2dvh,2.5rem) 0 2rem}
+main.pack{min-height:calc(100dvh - 4rem - var(--bar));background:
+  radial-gradient(ellipse 66% 40% at 50% 41%,#fff,#ffffff14 68%,transparent),
+  linear-gradient(180deg,#ffffff8c,#e5f6ff77 45%,var(--paper) 94%),url(art/mountains.webp) center/cover}
+.film main.pack{background:radial-gradient(ellipse 85% 49% at 50% 37%,#89542d70,transparent 70%),
+  linear-gradient(180deg,#0d1c2ce3 1%,#1021347d 35%,#0c192ad9 76%,#101e2b 100%),url(stills/story3.webp) center 15%/cover}
+@media(min-width:940px){main.pack{min-height:calc(100dvh - 4.6rem)}}
+.pack-page .page-heading{gap:.36rem}
+.pack-page .page-heading p{max-width:min(100%,33rem)}
+.pack-stage{width:min(100vw,890px);margin-inline:50%;transform:translateX(-50%);height:clamp(268px,44svh,454px);isolation:isolate;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pack-stage canvas,.flying-cards{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.tear-zone{position:absolute;top:5%;bottom:5%;width:min(100% - 28px,var(--zone,320px));left:50%;transform:translateX(-50%);touch-action:pan-y;cursor:ew-resize;-webkit-tap-highlight-color:transparent}
+.tear-zone::before{position:absolute;content:'';inset:7% 0 auto;height:21%;touch-action:none}
+.gesture{display:flex;gap:.72em;justify-content:center;align-items:center;margin:-.3rem 0 0;position:relative;color:var(--deep);font-weight:900;letter-spacing:.04em;transition:opacity .16s}
+.gesture .icon{width:1.02em;height:1.02em;animation:hint-left 1.6s ease-in-out infinite}
+.gesture .i-next{animation-name:hint-right}
+@keyframes hint-left{50%{transform:translateX(-.38em)}}
+@keyframes hint-right{50%{transform:translateX(.38em)}}
+.pack-page .buttons{margin-top:1.1rem;gap:.68rem}
+.pack-page .buttons .round{width:2.8rem;height:2.8rem}
+.pack-page .buttons .primary{min-width:min(9rem,100%)}
+.pack-page .footnote{margin-top:1.28rem}
+.pack-page .shelf-link{margin-top:.35rem}
+.pack-page .buttons,.pack-page .footnote,.pack-page .shelf-link{transition:opacity .25s}
+.pack-page.opening .buttons,.pack-page.opening .footnote,.pack-page.opening .shelf-link{opacity:.35}
+.pack-page.opening .gesture{opacity:0}
+.pack-page.opening .tear-zone{cursor:default}
+.flying-cards{perspective:770px;perspective-origin:50% 48%;transform-style:preserve-3d}
+.incoming{position:absolute;display:none;top:50%;left:50%;width:var(--card-w);aspect-ratio:.695;transform-style:preserve-3d;will-change:transform}
+.incoming>.back{position:absolute;inset:0;transform:translateZ(1.5px);box-shadow:0 6px 16px #08276359,0 0 18px #ffedab91}
+.incoming>.back:nth-child(2){transform:rotateY(180deg) translateZ(1.5px)}
+.film .incoming>.back{box-shadow:0 8px 12px #110b0885,0 0 24px #ffbd4d66}
+.film .incoming::after{content:'';position:absolute;inset:0;border-radius:7%;transform:translateZ(2px);background:linear-gradient(115deg,transparent 35%,#ffecb733 45%,#fff9e9af 50%,#f6e0af66 55%,transparent 68%) no-repeat 130%/380%}
+.film .opening .incoming::after{animation:pack-gloss 1s 1.04s both}
+@keyframes pack-gloss{to{background-position:-38%}}
+.film .incoming::before{content:'';position:absolute;inset:0;border-radius:7%;background:linear-gradient(155deg,#aa7121,#ffe8a4,#ab772d)}
+@media(max-width:365px){
+  .pack-page .buttons .secondary,.pack-page .buttons .primary{min-width:0;padding-inline:.94rem}
+  .pack-page .buttons{gap:.44rem}
+  .pack-page .footnote{font-size:.84rem}
+}
+@media(max-height:720px){
+  .pack-page{padding-top:.9rem}
+  .pack-stage{height:clamp(256px,41svh,303px)}
+  .pack-page .buttons,.pack-page .footnote{margin-top:.85rem}
+}
+.large .gesture .icon{animation:none}
+.large .pack-page .buttons{flex-wrap:wrap}
+.large .pack-page .buttons .round{width:2.65rem;height:2.65rem}
+.large .pack-page .buttons .primary,.large .pack-page .buttons .secondary{width:auto;min-width:0;padding-inline:.68rem}
+@media(max-width:415px){
+  .large .pack-page .buttons .primary{order:-1;width:100%}
+  .large .pack-page .buttons .secondary{width:calc(100% - 3.5rem)}
+}
+@media(prefers-reduced-motion:reduce){.gesture .icon,.film .opening .incoming::after{animation:none}}
+/* Keep the card backs in position as the interactive hand takes over. */
+:root:not(.large) .reveal-page:has(.hand:not(.solo)){padding-top:clamp(1.2rem,3.2dvh,2.5rem)}
+:root:not(.large) .reveal-page:has(.hand:not(.solo)) .page-heading{gap:.36rem;margin-bottom:0}
+:root:not(.large) .hand:not(.solo){padding:0;height:clamp(268px,44svh,454px)}
+:root:not(.large) .hand:not(.solo) .flip{animation:none}
+@media(max-height:720px){
+ :root:not(.large) .hand:not(.solo){height:clamp(256px,41svh,303px)}
+ :root:not(.large) .reveal-page:has(.hand:not(.solo)){padding-top:.9rem}
+}
+@media(min-width:540px) and (max-height:780px){
+ :root:not(.large) .hand:not(.solo){min-height:340px}
+}
+
+/* Let the lid and wrapper leave through the light without a rectangular cut. */
+.pack-stage .wrapper-art,.pack-stage .sparks-fx{mask-image:linear-gradient(transparent,#000 7% 92%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 7% 92%,transparent)}
+.film .back>span{background:linear-gradient(145deg,#ef5b37,#9f2d1a 48%,#621f18);border:1px solid #ffd48a;box-shadow:0 0 0 4px #0b1c3294,0 0 0 5px #ffdc8e80}
+.film .back>span::before{content:"";width:89%;height:89%;border-radius:12%;position:absolute;border:1px solid #ffd48a}
+.film .back .i-star{display:none}
+.film .back>span::after{content:"俠";display:grid;position:absolute;inset:0;place-items:center;transform:rotate(-45deg);font:500 25cqw/1 var(--song);color:#ffe2a3;text-shadow:0 2px 3px #641603;-webkit-text-stroke:.03em}
+.film .back::after{border-color:#f7da88c7}
+.film .back::before{background:linear-gradient(150deg,#0f243aa8,#14335342 42%,#081932cc),url(stills/hero2.webp) center/cover}
+.film .back{background:linear-gradient(135deg,#ffdd90,#a46427 16%,#fff4c2 36%,#c28743 57%,#ffe59f 75%,#eba548 98%)}
+
+@media(max-height:680px) and (max-width:420px){.large .pack-stage{height:220px}}
+@media(max-height:570px) and (orientation:landscape){
+  .pack-stage{height:244px}
+  .pack-page .page-heading p{font-size:.94rem}
+}
+

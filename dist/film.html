@@ -1,0 +1,41 @@
+<!doctype html>
+<html class="film" lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111f2c">
+  <title>國民派 Calendar｜寫實版</title>
+  <meta name="description" content="和老六、韓長老一起迎接今天。回顧原劇精彩片段、翻閱群俠錄、拆開卡包，參加門派考試收集專屬徽章。">
+  <link rel="icon" type="image/svg+xml" href="stills/seal.svg">
+  <link rel="preload" as="font" type="font/woff2" href="fonts/nunito.woff2?v=347b81f82194" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/bold.woff2?v=41dc77c0a895" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/hei.woff2?v=bfba70328410" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="fonts/song.woff2?v=3401f2aa7b25" crossorigin>
+  <link rel="stylesheet" href="style.css?v=f166b49ff525">
+  <link rel="stylesheet" href="film.css?v=a6870420c673">
+  <link rel="stylesheet" href="player.css?v=5108ff33356c">
+  <link rel="stylesheet" href="pack.css?v=9d8e4ddd8444">
+  <link rel="stylesheet" href="episodes.css?v=ca80c2bbe8c6">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrapper top-inner">
+      <a class="brand" href="#today" aria-label="國民派 Calendar 首頁">
+        <img src="stills/seal.svg" width="44" height="44" alt="">
+        <strong>國民派</strong><span>Calendar</span>
+      </a>
+      <nav aria-label="主要功能"></nav>
+      <div class="tools">
+        <a class="edition" href="./">Q 版</a>
+        <button class="senior" type="button" role="switch" aria-label="長輩版" aria-checked="false" id="senior"></button>
+      </div>
+    </div>
+  </header>
+  <p class="notice" hidden id="notice">瀏覽器未開放儲存，這次的進度只會保留到關閉頁面。</p>
+  <main id="main" tabindex="-1"></main>
+  <dialog aria-labelledby="dialog-title" id="dialog"></dialog>
+  <div role="status" aria-live="polite" class="toast" id="toast"></div>
+  <noscript>請開啟 JavaScript，就能看日期、拆卡包和參加考試。</noscript>
+</body>
+</html>

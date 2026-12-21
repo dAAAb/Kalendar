@@ -1,0 +1,33 @@
+# Local sources, working files and exports
+/materials/
+/artwork.md
+*.zip
+*.tar
+*.tar.gz
+*.mov
+*.mkv
+*.mp4
+!/dist/clips/*.mp4
+*.part
+*.log
+
+# Local tools and private configuration
+node_modules/
+.openai/
+.codex/
+.vercel/
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.local.*
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+/playwright-report/
+/test-results/
